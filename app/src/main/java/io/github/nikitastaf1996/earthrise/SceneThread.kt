@@ -67,7 +67,6 @@ class SceneThread(context: Context, settings: Settings, private val framing: Boo
     fun surfaceChanged(surface: Surface, width: Int, height: Int) = post {
         if (this.surface !== surface) { dropWindow(); this.surface = surface }
         this.width = width; this.height = height
-        renderer?.let { if (window != EGL14.EGL_NO_SURFACE) it.resize(width, height, density, quality) }
         wake()
     }
 
@@ -146,18 +145,21 @@ class SceneThread(context: Context, settings: Settings, private val framing: Boo
         val interval = if (camera.lively || shown < FADE) SMOOTH else GENTLE
         // Displays run at 60, 90 or 120 Hz; skip refreshes we have no use for.
         if (lastFrame != 0L && now - lastFrame < interval - 3_000_000) { wake(); return }
-        val elapsed = if (lastFrame == 0L) 0f else (now - lastFrame) / 1e9f
-        val dt = min(.05f, elapsed)
-        lastFrame = now
         try {
+            val fresh = renderer == null
             if (!prepare()) return
-            camera.step(dt, calm)
-            shown += dt
+            // The first frame bakes the Moon, which takes a moment; do not count that as time passing.
+            val elapsed = if (fresh || lastFrame == 0L) 0f else (now - lastFrame) / 1e9f
+            lastFrame = if (fresh) System.nanoTime() else now
+            camera.step(min(.05f, elapsed), calm)
+            shown += min(.5f, elapsed)
             val still = camera.atRest(calm) && shown > FADE
             val fade = min(1f, shown / FADE)
             if (born == 0L) born = now
             val seconds = (now - born) / 1e9
-            renderer!!.draw(camera, (seconds % EARTH_DAY / EARTH_DAY * Camera.TURN).toFloat(), (seconds % 97).toFloat(), fade * fade)
+            val scene = renderer!!
+            scene.resize(width, height, density, if (still) 1f else quality) // a held picture is worth full detail
+            scene.draw(camera, (seconds % EARTH_DAY / EARTH_DAY * Camera.TURN).toFloat(), (seconds % 97).toFloat(), fade * fade)
             swap()
             reportHome()
             if (still) lastFrame = 0 else { adapt(elapsed, interval); wake() }
@@ -181,7 +183,6 @@ class SceneThread(context: Context, settings: Settings, private val framing: Boo
         slowness = slowness * .95f + elapsed / (interval / 1e9f) * .05f
         if (++steadyFrames < 60 || slowness < 1.6f || quality <= .55f) return
         quality *= .85f; steadyFrames = 0; slowness = 1f
-        renderer?.resize(width, height, density, quality)
     }
 
     // ---- EGL ----
@@ -193,8 +194,7 @@ class SceneThread(context: Context, settings: Settings, private val framing: Boo
             window = EGL14.eglCreateWindowSurface(display, config, target, intArrayOf(EGL14.EGL_NONE), 0)
             if (window == EGL14.EGL_NO_SURFACE) return false
             if (!EGL14.eglMakeCurrent(display, window, window, context3)) throw GlException("eglMakeCurrent: 0x${EGL14.eglGetError().toString(16)}")
-            val scene = renderer ?: SceneRenderer(assets, large).also { renderer = it }
-            scene.resize(width, height, density, quality)
+            if (renderer == null) renderer = SceneRenderer(assets, large)
         }
         return true
     }

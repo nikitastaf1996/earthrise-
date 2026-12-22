@@ -56,27 +56,44 @@ def is_live():
     return f"{PACKAGE}/.EarthriseWallpaper" in shell("dumpsys wallpaper").replace(f"{PACKAGE}/{PACKAGE}.", f"{PACKAGE}/.")
 
 
+def frame(name, angle, colour):
+    """Opens the app on a given view. `angle` is in radians; 0 is the photograph."""
+    shell(f"am force-stop {PACKAGE}")
+    prefs = (f'<map><string name="motion">STILL</string><boolean name="colour" value="{str(colour).lower()}"/>'
+             f'<float name="angle" value="{angle}"/></map>')
+    adb("shell", f"run-as {PACKAGE} sh -c 'mkdir -p shared_prefs && echo \"\$0\" > shared_prefs/earthrise.xml' '{prefs}'")
+    shell(f"am start -W -n {PACKAGE}/.MainActivity")
+    time.sleep(10)
+    shot(name)
+
+
 def main():
+    # There is no GPU here. A small screen keeps the software renderer quick.
+    shell("wm size 412x915")
+    shell("wm density 160")
+    time.sleep(5)
     adb("install", "-r", APK)
     adb("logcat", "-c")
-    shell(f"am start -W -n {PACKAGE}/.MainActivity")
-    find("Set as wallpaper")
-    time.sleep(12)  # bake, load, fade in
-    shot("1-app")
+
+    frame("view-moon-colour", 0, True)
+    frame("view-highlands", -.698, False)
+    frame("view-cliff", 1.571, False)
+    frame("view-far-side", 3.1416, False)
+    frame("view-moon", 0, False)
+
     tap("Colour")
-    time.sleep(4)
-    shot("2-app-colour")
-    shell("input swipe 800 900 250 900 400")
-    time.sleep(6)
-    shot("3-app-dragged")
+    tap("Drift")
+    shell("input swipe 330 350 100 350 400")
+    time.sleep(5)
+    shot("app-dragged")
     tap("Reset view")
     tap("Black &amp; white")
     tap("Still")
-    time.sleep(6)
+    time.sleep(5)
 
     tap("Set as wallpaper")
-    time.sleep(12)
-    shot("4-picker")
+    time.sleep(10)
+    shot("picker")
     tap("Set wallpaper", "Apply")
     for _ in range(20):
         time.sleep(1)
@@ -86,10 +103,15 @@ def main():
         if re.search("home screen and lock screen|home and lock screens?", shell("cat /sdcard/ui.xml", check=False), re.I):
             tap("home screen and lock screen", "home and lock screens?")
     shell("input keyevent HOME")
-    time.sleep(12)
-    shot("5-home")
+    time.sleep(10)
+    shot("home")
     if not is_live():
         raise SystemExit("the wallpaper was not set:\n" + shell("dumpsys wallpaper"))
+    shell("input swipe 330 300 80 300 300")
+    time.sleep(1)
+    shot("home-swiped")
+    time.sleep(20)
+    shot("home-settled")
 
     log = adb("logcat", "-d")
     (OUT / "logcat.txt").write_text(log)

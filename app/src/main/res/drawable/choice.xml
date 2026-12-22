@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A line under the chosen word; a faint fill while pressed or focused. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <selector>
+            <item android:state_pressed="true"><color android:color="#22FFFFFF" /></item>
+            <item android:state_focused="true"><color android:color="#33FFFFFF" /></item>
+        </selector>
+    </item>
+    <item android:bottom="8dp" android:gravity="bottom|fill_horizontal" android:height="2dp">
+        <selector>
+            <item android:state_checked="true"><color android:color="#FFFFFF" /></item>
+        </selector>
+    </item>
+</layer-list>

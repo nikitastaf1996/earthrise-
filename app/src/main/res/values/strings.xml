@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Earthrise</string>
+    <string name="description">Earth over the edge of the Moon</string>
+    <string name="scene">Earth seen from just above the Moon. Drag to orbit, pinch to zoom.</string>
+    <string name="film">Film</string>
+    <string name="black_and_white">Black &amp; white</string>
+    <string name="colour">Colour</string>
+    <string name="motion">Motion</string>
+    <string name="drift">Drift</string>
+    <string name="orbit">Orbit</string>
+    <string name="still">Still</string>
+    <string name="calm">Battery saver or reduced motion is on, so the scene holds still.</string>
+    <string name="reset">Reset view</string>
+    <string name="set">Set as wallpaper</string>
+    <string name="no_picker">This phone has no live wallpaper picker.</string>
+    <string name="failure">This phone’s graphics chip cannot draw the scene. It needs OpenGL ES 3 with half-float rendering.</string>
+</resources>

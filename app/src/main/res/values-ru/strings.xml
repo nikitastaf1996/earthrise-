@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="description">Земля над краем Луны</string>
+    <string name="scene">Земля, видимая с поверхности Луны. Ведите пальцем, чтобы облететь её, сводите пальцы для масштаба.</string>
+    <string name="film">Плёнка</string>
+    <string name="black_and_white">Чёрно-белая</string>
+    <string name="colour">Цветная</string>
+    <string name="motion">Движение</string>
+    <string name="drift">Дрейф</string>
+    <string name="orbit">Облёт</string>
+    <string name="still">Покой</string>
+    <string name="calm">Включена экономия заряда или отключены анимации, поэтому сцена неподвижна.</string>
+    <string name="reset">Сбросить вид</string>
+    <string name="set">Установить обои</string>
+    <string name="no_picker">На этом телефоне нет выбора живых обоев.</string>
+    <string name="failure">Графический чип этого телефона не может показать сцену: нужен OpenGL ES 3 с рендерингом в half-float.</string>
+</resources>

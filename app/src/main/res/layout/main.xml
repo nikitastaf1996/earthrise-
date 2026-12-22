@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <SurfaceView
+        android:id="@+id/scene"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/scene" />
+
+    <TextView
+        android:id="@+id/failure"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:padding="32dp"
+        android:text="@string/failure"
+        android:textColor="@color/paper"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/scrim"
+        android:orientation="vertical"
+        android:paddingTop="56dp">
+
+        <TextView
+            android:id="@+id/reset"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:text="@string/reset"
+            android:textColor="@color/paper"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <TextView style="@style/Label" android:text="@string/film" />
+
+            <RadioGroup
+                android:id="@+id/film"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <RadioButton android:id="@+id/black_and_white" style="@style/Choice" android:text="@string/black_and_white" />
+                <RadioButton android:id="@+id/colour" style="@style/Choice" android:text="@string/colour" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <TextView style="@style/Label" android:text="@string/motion" />
+
+            <RadioGroup
+                android:id="@+id/motion"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <RadioButton android:id="@+id/drift" style="@style/Choice" android:text="@string/drift" />
+                <RadioButton android:id="@+id/orbit" style="@style/Choice" android:text="@string/orbit" />
+                <RadioButton android:id="@+id/still" style="@style/Choice" android:text="@string/still" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/calm"
+            android:textColor="#B4B6B8"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/set"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/set"
+            android:stateListAnimator="@null"
+            android:text="@string/set"
+            android:textAllCaps="false"
+            android:textColor="#0A0A0B"
+            android:textSize="16sp" />
+    </LinearLayout>
+</FrameLayout>

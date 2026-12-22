@@ -146,6 +146,7 @@ class SceneThread(context: Context, settings: Settings, private val framing: Boo
         // Displays run at 60, 90 or 120 Hz; skip refreshes we have no use for.
         if (lastFrame != 0L && now - lastFrame < interval - 3_000_000) { wake(); return }
         try {
+            val began = System.nanoTime()
             val fresh = renderer == null
             if (!prepare()) return
             // The first frame bakes the Moon, which takes a moment; do not count that as time passing.
@@ -162,7 +163,8 @@ class SceneThread(context: Context, settings: Settings, private val framing: Boo
             scene.draw(camera, (seconds % EARTH_DAY / EARTH_DAY * Camera.TURN).toFloat(), (seconds % 97).toFloat(), fade * fade)
             swap()
             reportHome()
-            if (still) lastFrame = 0 else { adapt(elapsed, interval); wake() }
+            if (fresh) Log.d(TAG, "First frame after ${(System.nanoTime() - began) / 1_000_000} ms")
+            if (still) { lastFrame = 0; Log.d(TAG, "Settled") } else { adapt(elapsed, interval); wake() }
         } catch (e: Exception) {
             Log.e(TAG, "Cannot draw the scene", e)
             failed = true

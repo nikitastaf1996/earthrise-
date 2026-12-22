@@ -56,6 +56,18 @@ def is_live():
     return f"{PACKAGE}/.EarthriseWallpaper" in shell("dumpsys wallpaper").replace(f"{PACKAGE}/{PACKAGE}.", f"{PACKAGE}/.")
 
 
+def settle(timeout=120):
+    """Waits until the scene reports that it has drawn its last frame."""
+    end = time.time() + timeout
+    while time.time() < end:
+        if "Settled" in adb("logcat", "-d", "-s", "Earthrise:D"):
+            time.sleep(2)
+            return
+        time.sleep(1)
+    shot("stuck")
+    raise SystemExit("the scene never settled")
+
+
 def frame(name, angle, colour):
     """Opens the app on a given view. `angle` is in radians; 0 is the photograph."""
     shell(f"am force-stop {PACKAGE}")
@@ -63,8 +75,9 @@ def frame(name, angle, colour):
              f'<float name="angle" value="{angle}"/></map>')
     shell(f"run-as {PACKAGE} mkdir -p shared_prefs")
     shell(f"run-as {PACKAGE} tee shared_prefs/earthrise.xml", stdin=prefs.encode())
+    adb("logcat", "-c")
     shell(f"am start -W -n {PACKAGE}/.MainActivity")
-    time.sleep(10)
+    settle()
     shot(name)
 
 
@@ -75,7 +88,6 @@ def main():
     shell("settings put global hide_error_dialogs 1")  # a cold emulator's launcher likes to time out
     time.sleep(30)
     adb("install", "-r", APK)
-    adb("logcat", "-c")
 
     frame("view-moon-colour", 0, True)
     frame("view-highlands", -.698, False)
@@ -96,6 +108,7 @@ def main():
     tap("Set as wallpaper")
     time.sleep(10)
     shot("picker")
+    adb("logcat", "-c")
     tap("Set wallpaper", "Apply")
     for _ in range(20):
         time.sleep(1)
@@ -105,14 +118,15 @@ def main():
         if re.search("home screen and lock screen|home and lock screens?", shell("cat /sdcard/ui.xml", check=False), re.I):
             tap("home screen and lock screen", "home and lock screens?")
     shell("input keyevent HOME")
-    time.sleep(10)
+    settle()
     shot("home")
     if not is_live():
         raise SystemExit("the wallpaper was not set:\n" + shell("dumpsys wallpaper"))
+    adb("logcat", "-c")
     shell("input swipe 330 300 80 300 300")
     time.sleep(1)
     shot("home-swiped")
-    time.sleep(20)
+    settle()
     shot("home-settled")
 
     log = adb("logcat", "-d")

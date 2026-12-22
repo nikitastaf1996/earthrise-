@@ -131,12 +131,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback, SceneThread.Listener {
         Toast.makeText(this, R.string.no_picker, Toast.LENGTH_LONG).show()
     }
 
+    @Suppress("DEPRECATION") // the plain getters are all there is before API 30
     private fun keepClear(v: View, insets: WindowInsets) {
-        @Suppress("DEPRECATION")
-        val (left, right, bottom) = if (Build.VERSION.SDK_INT >= 30) {
-            insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).let { Triple(it.left, it.right, it.bottom) }
-        } else Triple(insets.systemWindowInsetLeft, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
         val edge = resources.getDimensionPixelSize(R.dimen.edge)
-        v.setPadding(left + edge, v.paddingTop, right + edge, bottom + edge)
+        if (Build.VERSION.SDK_INT >= 30) {
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            v.setPadding(bars.left + edge, v.paddingTop, bars.right + edge, bars.bottom + edge)
+        } else {
+            v.setPadding(insets.systemWindowInsetLeft + edge, v.paddingTop, insets.systemWindowInsetRight + edge, insets.systemWindowInsetBottom + edge)
+        }
     }
 }

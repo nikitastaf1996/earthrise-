@@ -25,7 +25,22 @@ def shell(command, **kw):
     return adb("shell", command, **kw)
 
 
+def screen():
+    """The current UI tree. Emulators without a GPU often report a slow launcher; wave that away first."""
+    for _ in range(3):
+        shell("uiautomator dump /sdcard/ui.xml", check=False)
+        tree = shell("cat /sdcard/ui.xml", check=False)
+        wait = re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tree)
+        if "responding" not in tree or not wait or PACKAGE in tree:
+            break
+        x0, y0, x1, y1 = map(int, wait.groups())
+        shell(f"input tap {(x0 + x1) // 2} {(y0 + y1) // 2}")
+        time.sleep(2)
+    return tree
+
+
 def shot(name):
+    screen()
     (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
 
@@ -34,8 +49,7 @@ def find(*labels, timeout=60):
     end = time.time() + timeout
     seen = ""
     while time.time() < end:
-        shell("uiautomator dump /sdcard/ui.xml", check=False)
-        seen = shell("cat /sdcard/ui.xml", check=False)
+        seen = screen()
         for label in labels:
             for node in re.findall(r"<node [^>]*>", seen):
                 if re.search(rf'(text|content-desc)="{label}"', node, re.I):
@@ -114,8 +128,7 @@ def main():
         time.sleep(1)
         if is_live():
             break
-        shell("uiautomator dump /sdcard/ui.xml", check=False)
-        if re.search("home screen and lock screen|home and lock screens?", shell("cat /sdcard/ui.xml", check=False), re.I):
+        if re.search("home screen and lock screen|home and lock screens?", screen(), re.I):
             tap("home screen and lock screen", "home and lock screens?")
     shell("input keyevent HOME")
     settle()

@@ -191,7 +191,7 @@ class SceneThread(context: Context, settings: Settings, private val framing: Boo
         if (window == EGL14.EGL_NO_SURFACE) {
             val target = surface?.takeIf { it.isValid } ?: return false
             window = EGL14.eglCreateWindowSurface(display, config, target, intArrayOf(EGL14.EGL_NONE), 0)
-            if (window == null || window == EGL14.EGL_NO_SURFACE) { window = EGL14.EGL_NO_SURFACE; return false }
+            if (window == EGL14.EGL_NO_SURFACE) return false
             if (!EGL14.eglMakeCurrent(display, window, window, context3)) throw GlException("eglMakeCurrent: 0x${EGL14.eglGetError().toString(16)}")
             val scene = renderer ?: SceneRenderer(assets, large).also { renderer = it }
             scene.resize(width, height, density, quality)

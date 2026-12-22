@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Earthrise</string>
+    <string name="app_name" translatable="false">Earthrise</string>
     <string name="description">Earth over the edge of the Moon</string>
     <string name="scene">Earth seen from just above the Moon. Drag to orbit, pinch to zoom.</string>
     <string name="film">Film</string>

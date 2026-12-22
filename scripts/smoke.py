@@ -14,8 +14,8 @@ PACKAGE = "io.github.nikitastaf1996.earthrise"
 OUT.mkdir(parents=True, exist_ok=True)
 
 
-def adb(*args, binary=False, check=True):
-    r = subprocess.run(["adb", *args], capture_output=True, timeout=120)
+def adb(*args, binary=False, check=True, stdin=None):
+    r = subprocess.run(["adb", *args], capture_output=True, timeout=120, input=stdin)
     if check and r.returncode:
         raise SystemExit(f"adb {' '.join(args)}\n{r.stdout.decode()}{r.stderr.decode()}")
     return r.stdout if binary else r.stdout.decode(errors="replace")
@@ -61,7 +61,8 @@ def frame(name, angle, colour):
     shell(f"am force-stop {PACKAGE}")
     prefs = (f'<map><string name="motion">STILL</string><boolean name="colour" value="{str(colour).lower()}"/>'
              f'<float name="angle" value="{angle}"/></map>')
-    adb("shell", f"run-as {PACKAGE} sh -c 'mkdir -p shared_prefs && echo \"\$0\" > shared_prefs/earthrise.xml' '{prefs}'")
+    shell(f"run-as {PACKAGE} mkdir -p shared_prefs")
+    shell(f"run-as {PACKAGE} tee shared_prefs/earthrise.xml", stdin=prefs.encode())
     shell(f"am start -W -n {PACKAGE}/.MainActivity")
     time.sleep(10)
     shot(name)
@@ -71,7 +72,8 @@ def main():
     # There is no GPU here. A small screen keeps the software renderer quick.
     shell("wm size 412x915")
     shell("wm density 160")
-    time.sleep(5)
+    shell("settings put global hide_error_dialogs 1")  # a cold emulator's launcher likes to time out
+    time.sleep(30)
     adb("install", "-r", APK)
     adb("logcat", "-c")
 
